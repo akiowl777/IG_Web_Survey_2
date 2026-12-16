@@ -37,9 +37,9 @@ textarea{min-height:120px;resize:vertical}
 .chk{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:14px 18px;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 150px)}
+#rate{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:900px;margin:0 auto}
 #fig{margin:0;text-align:center}
-#fig img{max-width:100%;max-height:calc(100vh - 130px);aspect-ratio:2/3;object-fit:contain;border-radius:12px;background:var(--card);cursor:zoom-in}
+#fig img{max-width:100%;max-height:calc(100vh - 330px);min-height:200px;aspect-ratio:4/3;object-fit:contain;border-radius:12px;background:var(--card);cursor:zoom-in}
 #fig figcaption{font-size:13px;color:var(--sub);margin-top:4px}
 .ends{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-bottom:10px;gap:12px}
 .ends span:last-child{text-align:right}
@@ -55,8 +55,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .fade{animation:f .2s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}
 @media(max-width:760px){
  main{padding-top:16px}
- #rate{grid-template-columns:1fr;gap:16px;min-height:0}
- #fig img{max-height:48vh}
+ #rate{gap:14px}
+ #fig img{max-height:none;min-height:0}
  .ends{font-size:16px}
  .hint{display:none}
 }
@@ -72,7 +72,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 {
 /* ===== 設定 ===== */
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbyo9vqQUNc34JdO7swAtD0V9Qr_pTJNJtKabf0PMhxISIYDTHx17FkI87yoBQx_bKnj/exec"; // 空なら試作モード（送信しない）
-const VERSION = "2026-12-15c";
+const VERSION = "2026-12-16a";
 
 /* 評価語対3つ（12/15指定）。第1回と同じく右側=6点 */
 const PAIRS = [
@@ -143,7 +143,7 @@ function render(){
   </div>
   <div class="card">
    <p><b>回答のしかた</b></p>
-   <p class="sub">住宅の外観画像を12枚お見せします。画像の上は建物の外観、下は外壁材の拡大です。1枚につき3つの質問があり、印象に最も近いところを選ぶと次の質問に進みます。前の質問は「戻る」で直せます。直感でお答えください。所要時間は約5分です。</p>
+   <p class="sub">住宅の外観画像を12枚お見せします。外壁の見た目に注目してください。1枚につき3つの質問があり、印象に最も近いところを選ぶと次の質問に進みます。前の質問は「戻る」で直せます。直感でお答えください。所要時間は約5分です。</p>
   </div>
   <label class="chk"><input type="checkbox" id="agree"><span>上記を理解し、回答に協力します</span></label>
   <div class="row"><button class="btn" id="start" disabled>はじめる</button></div></div>`;
@@ -182,7 +182,7 @@ function render(){
   curImg = st.im.id;
   app.innerHTML = `<div id="rate">
    <figure id="fig" class="${same?"":"fade"}"><img id="img" data-id="${st.im.id}" src="${st.im.src}" alt="評価する外壁の画像"><figcaption>画像を押すと拡大します</figcaption></figure>
-   <div><p class="sub" style="margin-bottom:14px">この外壁の印象に最も近いところを選んでください</p>
+   <div style="max-width:560px;width:100%;margin:0 auto"><p class="sub" style="margin-bottom:14px">この外壁の印象に最も近いところを選んでください</p>
     <div class="fade"><div class="ends"><span>${esc(l)}</span><span>${esc(r)}</span></div>
     <div class="scale" role="radiogroup" aria-label="${esc(l)} から ${esc(r)}">${
      [1,2,3,4,5,6].map(n=>`<button role="radio" aria-checked="${n===v}" aria-label="${DEG[n-1]}${esc(n<=3?l:r)}" class="${n===v?"on":""}" data-n="${n}"></button>`).join("")}</div>
