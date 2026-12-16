@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外壁の印象調査（第2回）</title>
+<meta name="claude:search" content="住宅の外壁画像を見ながら、3つの形容詞対の質問に1問ずつ6段階で答えるSD法の印象評価アンケート。選ぶと次の質問へ自動で進み、戻るボタンで前の質問に戻れる。白地に青のボタンのシンプルな画面で、画像の提示順は回答者ごとにランダム。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#98989d);--line:light-dark(#d2d2d7,#38383a);--acc:light-dark(#0071e3,#2997ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;height:52px;padding:0 16px;display:flex;align-items:center;gap:12px}
+#back{background:none;border:0;color:var(--acc);font:inherit;font-size:17px;padding:8px 4px;min-height:44px;cursor:pointer}
+#back:disabled{visibility:hidden}
+#pos{margin-left:auto;font-size:14px;color:var(--sub)}
+#bar{height:3px;background:var(--line)}#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
+.doc{max-width:640px;margin:0 auto}
+h1{font-size:clamp(26px,4.5vw,34px);line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:4px 0 18px}
+.q{font-size:clamp(20px,3vw,24px);font-weight:600;line-height:1.35;margin:0 0 18px}
+p{margin:0 0 10px}
+.sub{color:var(--sub);font-size:15px}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;margin:0 0 18px}
+.list{background:var(--card);border-radius:14px;overflow:hidden}
+.list button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:14px 18px;min-height:52px;cursor:pointer}
+.list button:last-child{border-bottom:0}
+.list button.on{color:var(--acc);font-weight:600}
+.list button.on::after{content:"✓";color:var(--acc)}
+.list button:hover{background:color-mix(in srgb,var(--line) 30%,transparent)}
+input[type=text],textarea{font:inherit;font-size:17px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.btn{display:inline-block;font:inherit;font-size:17px;min-height:48px;padding:12px 28px;border-radius:980px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.chk{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:14px 18px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 150px)}
+#fig{margin:0;text-align:center}
+#fig img{max-width:100%;max-height:calc(100vh - 130px);aspect-ratio:2/3;object-fit:contain;border-radius:12px;background:var(--card);cursor:zoom-in}
+#fig figcaption{font-size:13px;color:var(--sub);margin-top:4px}
+.ends{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-bottom:10px;gap:12px}
+.ends span:last-child{text-align:right}
+.scale,.deg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.scale button{aspect-ratio:1;width:100%;max-width:60px;min-width:40px;justify-self:center;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;padding:0}
+.scale button:hover{border-color:var(--acc)}
+.scale button.on{background:var(--acc);border-color:var(--acc)}
+.deg{font-size:12px;color:var(--sub);text-align:center;margin-top:6px}
+.hint{font-size:14px;color:var(--sub);margin-top:22px}
+#zoom{position:fixed;inset:0;background:rgb(0 0 0/.9);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:12px}
+#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radius:12px;padding:12px;font-size:12px;max-height:260px;overflow:auto}
+.fade{animation:f .2s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}
+@media(max-width:760px){
+ main{padding-top:16px}
+ #rate{grid-template-columns:1fr;gap:16px;min-height:0}
+ #fig img{max-height:48vh}
+ .ends{font-size:16px}
+ .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}#bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><button id="back" disabled>‹ 戻る</button><span id="pos"></span></div><div id="bar"><i></i></div></div>
+<main id="app"><p>読み込んでいます…</p></main>
+<div id="zoom"><img alt="拡大画像"></div>
+
+<script>
+{
+/* ===== 設定 ===== */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyo9vqQUNc34JdO7swAtD0V9Qr_pTJNJtKabf0PMhxISIYDTHx17FkI87yoBQx_bKnj/exec"; // 空なら試作モード（送信しない）
+const VERSION = "2026-12-15c";
+
+/* 評価語対3つ（12/15指定）。第1回と同じく右側=6点 */
+const PAIRS = [
+ ["keikai","重厚な","軽快な"],
+ ["luxury","高級感が無い","高級感がある"],
+ ["new","古い","新しい"]
+];
+const DEG = ["非常に","かなり","やや","やや","かなり","非常に"];
+const WALLS = {galstage:"ガルステージ",galspan:"ガルスパン",galbow:"ガルボウ",pirect:"ピレクト"};
+const LIGHTS = {day:"昼",eve:"夕",evew:"夕白"};
+const IMAGES = [];
+for (const w in WALLS) for (const l in LIGHTS) IMAGES.push({id:w+"_"+l, wall:WALLS[w], light:LIGHTS[l], src:"images/"+w+"_"+l+".jpg"});
+
+/* 属性：第1回フォームと同じ項目・選択肢 */
+const DEMO = [
+ {k:"gender", q:"性別", o:["男性","女性","その他"]},
+ {k:"age", q:"年齢", o:["10代以下","20代","30代","40代","50代以上"]},
+ {k:"job", q:"職業", o:["会社員","学生","その他"]},
+ {k:"sid", q:"学生の方は学籍番号を入力してください", text:true, when:d=>d.job==="学生"},
+ {k:"jobOther", q:"その他の方は職業をご記入ください", text:true, when:d=>d.job==="その他"},
+ {k:"housing", q:"住居形態", o:["戸建て（賃貸）","戸建て（持ち家）","集合住宅（賃貸）","集合住宅（持ち家）"]},
+ {k:"household", q:"同居人数", o:["本人のみ","2人","3人","4人以上"]}
+];
+const DK = DEMO.map(d=>d.k);
+
+/* ===== 状態 ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(16).slice(2);
+const R = {rid, version:VERSION, started:new Date().toISOString(), demo:{}, order:[], rate:{}, ms:{}};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeOrder(){ for(let t=0;t<5000;t++){const o=shuffle(IMAGES); if(o.every((x,i)=>!i||x.wall!==o[i-1].wall)) return o;} return shuffle(IMAGES); }
+const ORDER = makeOrder();   // 画像はランダム順。同じ外壁材は連続させない
+R.order = ORDER.map(x=>x.id);
+ORDER.forEach(x=>{const i=new Image();i.src=x.src});
+
+function steps(){
+ const s=[{t:"intro"}];
+ for (const d of DEMO) if(!d.when||d.when(R.demo)) s.push({t:"demo",d});
+ ORDER.forEach((im,i)=>PAIRS.forEach((p,j)=>s.push({t:"sd",im,i,p,j})));
+ s.push({t:"end"});
+ return s;
+}
+let S = steps(), cur = 0, enterAt = 0, curImg = null, busy = false;
+const app = $("#app");
+
+function stamp(){ if(curImg) R.ms[curImg]=(R.ms[curImg]||0)+(performance.now()-enterAt); curImg=null; }
+function go(n){ stamp(); S = steps(); cur = Math.max(0,Math.min(n,S.length-1)); busy=false; render(); }
+
+function render(){
+ const st = S[cur];
+ $("#back").disabled = cur===0 || st.t==="done";
+ $("#bar i").style.width = (st.t==="done"?100:cur/(S.length-1)*100)+"%";
+ $("#pos").textContent = st.t==="sd" ? `画像 ${st.i+1}/${ORDER.length}　質問 ${st.j+1}/${PAIRS.length}` : "";
+ enterAt = performance.now();
+ window.scrollTo(0,0);
+
+ if (st.t==="intro"){
+  app.innerHTML = `<div class="doc fade">
+  <h1>IG工業_金属外壁の意匠に関する印象調査（第2回）</h1>
+  <div class="card">
+   <p>現在、戸建て住宅の金属外壁の意匠に関する研究の一環として、アンケート調査を実施しています。</p>
+   <p>ご回答いただいた内容は、本研究の目的にのみ使用し、それ以外の目的には使用いたしません。</p>
+   <p>また、ご提供いただいた個人情報は適切に管理し、個人が特定される形で公表することはありません。</p>
+   <p>本研究の趣旨をご理解いただき、アンケートへのご協力をお願いいたします。</p>
+   <p class="sub" style="margin-top:14px">芝浦工業大学　大西皓丈<br>cy20047@shibaura-it.ac.jp</p>
+  </div>
+  <div class="card">
+   <p><b>回答のしかた</b></p>
+   <p class="sub">住宅の外観画像を12枚お見せします。画像の上は建物の外観、下は外壁材の拡大です。1枚につき3つの質問があり、印象に最も近いところを選ぶと次の質問に進みます。前の質問は「戻る」で直せます。直感でお答えください。所要時間は約5分です。</p>
+  </div>
+  <label class="chk"><input type="checkbox" id="agree"><span>上記を理解し、回答に協力します</span></label>
+  <div class="row"><button class="btn" id="start" disabled>はじめる</button></div></div>`;
+  $("#agree").checked = !!R.agree; $("#start").disabled = !R.agree;
+  $("#agree").onchange = e => { R.agree=e.target.checked; $("#start").disabled = !R.agree; };
+  $("#start").onclick = () => go(cur+1);
+  return;
+ }
+
+ if (st.t==="demo"){
+  const d = st.d, v = R.demo[d.k];
+  if (d.text){
+   app.innerHTML = `<div class="doc fade"><p class="q">${esc(d.q)}</p>
+    <input type="text" id="tx" value="${esc(v||"")}" autocomplete="off">
+    <p class="sub" style="margin-top:8px">任意</p>
+    <div class="row"><button class="btn" id="nx">次へ</button></div></div>`;
+   const nx=()=>{ R.demo[d.k]=$("#tx").value.trim(); go(cur+1); };
+   $("#nx").onclick = nx; $("#tx").onkeydown = e => { if(e.key==="Enter") nx(); };
+   return;
+  }
+  app.innerHTML = `<div class="doc fade"><p class="q">${esc(d.q)}</p><div class="list">${
+   d.o.map(o=>`<button class="${o===v?"on":""}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll(".list button").forEach(b=>b.onclick=()=>{
+   if (busy) return; busy=true;
+   R.demo[d.k]=b.dataset.v;
+   if (d.k==="job"){ if(b.dataset.v!=="学生") delete R.demo.sid; if(b.dataset.v!=="その他") delete R.demo.jobOther; }
+   app.querySelectorAll(".list button").forEach(x=>x.classList.toggle("on",x===b));
+   setTimeout(()=>go(cur+1),180);
+  });
+  return;
+ }
+
+ if (st.t==="sd"){
+  const [k,l,r] = st.p, v = (R.rate[st.im.id]||{})[k];
+  const same = $("#img") && $("#img").dataset.id===st.im.id;
+  curImg = st.im.id;
+  app.innerHTML = `<div id="rate">
+   <figure id="fig" class="${same?"":"fade"}"><img id="img" data-id="${st.im.id}" src="${st.im.src}" alt="評価する外壁の画像"><figcaption>画像を押すと拡大します</figcaption></figure>
+   <div><p class="sub" style="margin-bottom:14px">この外壁の印象に最も近いところを選んでください</p>
+    <div class="fade"><div class="ends"><span>${esc(l)}</span><span>${esc(r)}</span></div>
+    <div class="scale" role="radiogroup" aria-label="${esc(l)} から ${esc(r)}">${
+     [1,2,3,4,5,6].map(n=>`<button role="radio" aria-checked="${n===v}" aria-label="${DEG[n-1]}${esc(n<=3?l:r)}" class="${n===v?"on":""}" data-n="${n}"></button>`).join("")}</div>
+    <div class="deg">${DEG.map(t=>`<span>${t}</span>`).join("")}</div></div>
+    <p class="hint">キーボードの 1〜6 でも選べます</p></div></div>`;
+  $("#img").onclick = () => { $("#zoom img").src=st.im.src; $("#zoom").classList.add("on"); };
+  app.querySelectorAll(".scale button").forEach(b=>b.onclick=()=>pick(st,+b.dataset.n));
+  return;
+ }
+
+ if (st.t==="end"){
+  app.innerHTML = `<div class="doc fade"><h1>質問は以上です</h1>
+   <p>回答を見直す場合は「戻る」で前の質問に戻れます。よろしければ送信してください。</p>
+   <div class="row"><button class="btn" id="send">回答を送信する</button></div>
+   <p class="sub" id="msg"></p></div>`;
+  $("#send").onclick = send;
+  return;
+ }
+
+ if (st.t==="done"){
+  app.innerHTML = `<div class="doc fade"><h1>ご協力ありがとうございました</h1>
+   <p>${ENDPOINT?"回答を受け付けました。このページを閉じてください。":"試作モードのため、回答はどこにも送られていません。記録される内容は下のとおりです。"}</p>
+   ${ENDPOINT?"":`<div class="row" style="justify-content:flex-start"><button class="btn" id="cp">CSVをコピー</button></div><pre id="csv"></pre>`}</div>`;
+  if (!ENDPOINT){ $("#csv").textContent = toCSV(); $("#cp").onclick = async()=>{ try{await navigator.clipboard.writeText(toCSV());$("#cp").textContent="コピーしました"}catch(e){$("#cp").textContent="コピーできませんでした"} }; }
+ }
+}
+
+function pick(st,n){
+ if (busy) return; busy=true;
+ (R.rate[st.im.id] ||= {})[st.p[0]] = n;
+ app.querySelectorAll(".scale button").forEach(b=>{const on=+b.dataset.n===n;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+ setTimeout(()=>go(cur+1),200);
+}
+
+$("#back").onclick = () => { if(busy) return; go(cur-1); };
+document.addEventListener("keydown",e=>{
+ if (e.key==="Escape") $("#zoom").classList.remove("on");
+ const st=S[cur]; if(st&&st.t==="sd"&&/^[1-6]$/.test(e.key)) pick(st,+e.key);
+});
+$("#zoom").onclick = () => $("#zoom").classList.remove("on");
+
+/* 1行＝回答者×画像 */
+function rows(){ return ORDER.map((im,i)=>({pos:i+1,img:im.id,wall:im.wall,light:im.light,ms:Math.round(R.ms[im.id]||0),...(R.rate[im.id]||{})})); }
+function toCSV(){
+ const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const head=["rid","version","started","finished"].concat(DK,["pos","img","wall","light","ms"],PAIRS.map(p=>p[1]+"―"+p[2]));
+ return [head].concat(rows().map(a=>[R.rid,R.version,R.started,R.finished].concat(DK.map(k=>R.demo[k]),[a.pos,a.img,a.wall,a.light,a.ms],PAIRS.map(p=>a[p[0]])))).map(r=>r.map(q).join(",")).join("\n");
+}
+
+async function send(){
+ R.finished=new Date().toISOString();
+ R.screen=innerWidth+"x"+innerHeight;
+ const miss = ORDER.length*PAIRS.length - Object.values(R.rate).reduce((s,o)=>s+Object.keys(o).length,0);
+ if (miss>0){ $("#msg").textContent=`未回答の質問が ${miss} 問あります。`; return; }
+ if (!ENDPOINT){ S.push({t:"done"}); cur=S.length-1; render(); return; }
+ const b=$("#send"); b.disabled=true; $("#msg").textContent="送信しています…";
+ try{
+  await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({rid:R.rid,version:R.version,started:R.started,finished:R.finished,screen:R.screen,demo:R.demo,order:R.order,answers:rows()})});
+  S.push({t:"done"}); cur=S.length-1; render();
+ }catch(e){ b.disabled=false; $("#msg").textContent="送信できませんでした。通信環境を確認して、もう一度押してください。"; }
+}
+
+render();
+}
+</script>
+</body>
+</html>
